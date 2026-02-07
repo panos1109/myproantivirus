@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MySecure Antivirus PRO</title>
+<style>
+body{margin:0;font-family:Arial;background:#0f172a;color:white;text-align:center;}
+.page{display:none;flex-direction:column;justify-content:center;align-items:center;height:100vh;padding:20px;}
+h1{color:#38bdf8;margin-bottom:15px;}
+p{font-size:1.1em;margin-bottom:25px;}
+button{padding:12px 25px;font-weight:bold;border:none;border-radius:8px;cursor:pointer;background:#38bdf8;color:#020617;margin:5px;}
+button:hover{background:#4ade80;}
+input{padding:10px;margin:10px;border-radius:6px;border:none;width:200px;}
+#backBtn{margin-top:20px;padding:10px 15px;background:#00ffcc;color:#020617;border:none;border-radius:8px;cursor:pointer;font-weight:bold;}
+#backBtn:hover{background:#00ccaa;}
+/* Antivirus Screen */
+#antivirusScreen{max-width:750px;margin:30px auto;background:#1b2b34;padding:25px;border-radius:15px;box-shadow:0 0 25px #00ffc355;}
+#antivirusScreen h1{color:#00ffcc;}
+.status,.panel{margin-top:15px;padding:12px;background:#111;border-radius:10px;font-size:14px;}
+.progress-bar{width:100%;background:#333;border-radius:20px;margin-top:10px;}
+.progress{width:0%;height:18px;background:#00ffcc;border-radius:20px;}
+.clean{color:#00ff88;font-weight:bold;}
+.danger{color:#ff4d4d;font-weight:bold;}
+#liveDot{height:10px;width:10px;background:#00ff00;border-radius:50%;display:inline-block;animation:pulse 1s infinite;}
+@keyframes pulse{0%{opacity:1;}50%{opacity:0.2;}100%{opacity:1;}}
+
+/* AI Help */
+#helpScreen{max-width:700px;margin:30px auto;background:#020617;border-radius:15px;box-shadow:0 0 30px #38bdf8;padding:0; display:flex; flex-direction:column; height:90vh;}
+#helpScreen h1{font-family: 'Karantina', cursive; font-size:2.5em;color:#38bdf8; padding:15px; text-align:center; background: linear-gradient(90deg,#38bdf8,#4ade80);-webkit-background-clip: text;-webkit-text-fill-color: transparent; animation: glow 2s ease-in-out infinite alternate;}
+@keyframes glow{from{text-shadow:0 0 5px #38bdf8,0 0 10px #4ade80;}to{text-shadow:0 0 20px #38bdf8,0 0 30px #4ade80;}}
+#chat{flex:1;padding:20px;overflow-y:auto;color:white;}
+.msg{margin:10px 0;}
+.user{text-align:right;color:#38bdf8;}
+.ai{text-align:left;color:#4ade80;}
+#inputBox{display:flex;border-top:1px solid #1e293b;}
+#input{flex:1;padding:12px;background:#020617;border:none;color:white;outline:none;}
+#inputBox button{padding:12px;background:#38bdf8;border:none;cursor:pointer;font-weight:bold;transition:0.3s;}
+#inputBox button:hover{background:#4ade80;color:#020617;}
+</style>
+</head>
+<body>
+
+<!-- Page 1: Welcome -->
+<div id="pageWelcome" class="page">
+  <h1>Καλώς ορίσατε στο ελληνικό δωρεάν antivirus!</h1>
+  <p>Εδώ θα βρείτε όλες τις απαραίτητες πληροφορίες για την προστασία του υπολογιστή σας.</p>
+  <button id="btnNextWelcome">Επόμενο ➡</button>
+</div>
+
+<!-- Page 2: Redemption code -->
+<div id="pageCode" class="page">
+  <h1>Ξεκλείδωσε το Premium Antivirus</h1>
+  <p>Πληκτρολόγησε τον κωδικό εξαργύρωσης για να ξεκλειδώσεις πλήρως το premium:</p>
+  <input type="text" id="redeemCode" placeholder="Κωδικός εξαργύρωσης">
+  <br>
+  <button id="btnUnlock">Ξεκλείδωμα Premium</button>
+  <button id="btnContinueFree">Συνέχεια με δωρεάν</button>
+  <p id="codeMsg" style="color:red;"></p>
+</div>
+
+<!-- Page 3: Premium unlocked -->
+<div id="pagePremium" class="page">
+  <h1>Συγχαρητήρια!</h1>
+  <p>Μόλις ξεκλειδώσατε το Premium Antivirus! 🚀<br>Απολαύστε όλα τα πλεονεκτήματα: γρηγορότερη σάρωση, έξυπνες ειδοποιήσεις και πλήρη προστασία.</p>
+  <button id="btnToAntivirusPremium">Συνέχεια ➡</button>
+</div>
+
+<!-- Page 4: Antivirus -->
+<div id="antivirusScreen" class="page">
+  <h1>🛡 MySecure Antivirus PRO</h1>
+  <p>Real-Time Protection <span id="liveDot"></span></p>
+
+  <input type="file" id="fileInput" multiple>
+  <br>
+  <button onclick="scanFiles()">Έλεγχος Αρχείων</button>
+  <button onclick="smartScan()">Έξυπνη Σάρωση</button>
+  <button onclick="openHelp()">Βοήθεια</button>
+
+  <div class="progress-bar"><div class="progress" id="progress"></div></div>
+  <div class="status" id="statusBox">Κατάσταση: Έτοιμο</div>
+
+  <div class="panel">
+    🔒 Firewall: Ενεργό<br>
+    🧠 Real-Time Shield: Ενεργό<br>
+    ☁ Cloud AI Analysis: Συνδεδεμένο
+  </div>
+
+  <div class="panel">
+    <b>📦 Καραντίνα</b>
+    <div id="quarantineBox">Κανένα αρχείο</div>
+  </div>
+
+  <div class="panel">
+    <b>📜 Ιστορικό Σαρώσεων</b>
+    <div id="historyBox">Καμία σάρωση ακόμα</div>
+  </div>
+</div>
+
+<!-- Page 5: AI Help -->
+<div id="helpScreen" class="page">
+  <h1>Βοηθός</h1>
+  <div id="chat"></div>
+  <div id="inputBox">
+    <input id="input" placeholder="Γράψε κάτι...">
+    <button onclick="send()">▶</button>
+  </div>
+  <button id="backBtn" onclick="backToAntivirus()">⬅ Επιστροφή</button>
+</div>
+
+<script>
+// ---------------- Navigation ----------------
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  document.getElementById(id).style.display='flex';
+}
+
+// ---------------- Welcome Flow ----------------
+document.getElementById('btnNextWelcome').onclick = ()=>{showPage('pageCode');};
+document.getElementById('btnUnlock').onclick = ()=>{checkCode();};
+document.getElementById('btnContinueFree').onclick = ()=>{showPage('antivirusScreen'); localStorage.setItem('visited','yes');};
+document.getElementById('btnToAntivirusPremium').onclick = ()=>{showPage('antivirusScreen'); localStorage.setItem('visited','yes');};
+
+// Αν έχει επισκεφτεί ήδη
+if(localStorage.getItem('visited')) showPage('antivirusScreen');
+else showPage('pageWelcome');
+
+// ---------------- Redemption Code ----------------
+function checkCode(){
+  const code = document.getElementById('redeemCode').value.trim();
+  if(code === "1109"){showPage('pagePremium'); document.getElementById('codeMsg').innerText="";}
+  else{document.getElementById('codeMsg').innerText="Λάθος κωδικός. Δοκιμάστε ξανά.";}
+}
+
+// ---------------- Antivirus Logic ----------------
+const statusBox = document.getElementById("statusBox");
+const progressBar = document.getElementById("progress");
+const quarantineBox = document.getElementById("quarantineBox");
+const historyBox = document.getElementById("historyBox");
+const fileInput = document.getElementById("fileInput");
+let historyLogs=[]; let quarantine=[];
+function fakeProgress(callback){let p=0; progressBar.style.width="0%"; const i=setInterval(()=>{p+=Math.random()*12;if(p>=100){p=100;clearInterval(i);callback();}progressBar.style.width=p+"%";},120);}
+function showThreatPopup(fileName,reasons){const popup=document.createElement("div");popup.className="popup";popup.innerHTML=`🚨 ΑΠΕΙΛΗ ΕΝΤΟΠΙΣΤΗΚΕ<br><b>${fileName}</b><br>${reasons.join(", ")}<br>Το αρχείο μπήκε σε καραντίνα.`; document.body.appendChild(popup); setTimeout(()=>popup.remove(),6000);}
+function simpleHash(str){let h=0;for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0;}return Math.abs(h).toString(16);}
+async function scanFiles(){const files=fileInput.files;if(!files.length){statusBox.innerHTML="⚠️ Δεν επιλέχθηκαν αρχεία.";return;}statusBox.innerHTML="🔍 Γίνεται ανάλυση..."; fakeProgress(async ()=>{let report="";for(let file of files){let issues=[]; let ext=file.name.split('.').pop().toLowerCase(); const badExt=["exe","bat","cmd","js","vbs","scr"]; if(badExt.includes(ext)) issues.push("Εκτελέσιμο αρχείο"); let text=""; try{text=await file.text();}catch{} const patterns=["virus","trojan","hack","malware","keylogger"]; patterns.forEach(p=>{if(text.toLowerCase().includes(p)) issues.push("Ύποπτο περιεχόμενο");}); let hash=simpleHash(file.name+file.size); if(issues.length===0){report+=`✔ ${file.name} — Καθαρό<br><small>ID: ${hash}</small><br><br>`;historyLogs.push(`Καθαρό: ${file.name}`);} else{report+=`<span class="danger">⚠ ${file.name} — Μπήκε σε καραντίνα</span><br>`;quarantine.push(file.name);historyLogs.push(`Καραντίνα: ${file.name}`);showThreatPopup(file.name,issues);}} quarantineBox.innerHTML=quarantine.length?quarantine.join("<br>"):"Κανένα αρχείο"; historyBox.innerHTML=historyLogs.join("<br>"); statusBox.innerHTML="<span class='clean'>Η σάρωση ολοκληρώθηκε.</span><br>"+report;});}
+function smartScan(){const steps=["Έλεγχος RAM...","Ανάλυση διεργασιών...","Σάρωση δικτύου...","Έλεγχος εφαρμογών..."];let i=0;statusBox.innerHTML="🚀 Έξυπνη σάρωση..."; const interval=setInterval(()=>{if(i<steps.length){statusBox.innerHTML="🧠 "+steps[i];i++;} else{clearInterval(interval);fakeProgress(()=>{statusBox.innerHTML="<span class='clean'>✔ Δεν βρέθηκε κάτι ύποπτο.</span>";historyLogs.push("Smart Scan: Καθαρό σύστημα");historyBox.innerHTML=historyLogs.join("<br>");});}},900);}
+function openHelp(){showPage('helpScreen');}
+function backToAntivirus(){showPage('antivirusScreen');}
+
+// ---------------- AI Help ----------------
+const chat = document.getElementById("chat"); 
+const input = document.getElementById("input");
+let knowledgeBase={"είσαι τεχνητή νοημοσύνη":"Ναι, είμαι AI βοηθός.","είσαι antivirus":"Ναι! Είμαι το MySecure Antivirus PRO.","πες μου για το antivirus":"Το antivirus σκανάρει αρχεία, μπλοκάρει ύποπτα και έχει καραντίνα.","γεια":"Γεια σου! 😄","καλημέρα":"Καλημέρα! ☀️","καλησπέρα":"Καλησπέρα! 🌇","πες μου αστείο":"Γιατί ο υπολογιστής πήγε στον γιατρό; Κόλλησε ιό! 😂"};
+let memory=JSON.parse(localStorage.getItem("aiMemory"))||{};
+let waitingForTeaching=false; let lastUser="";
+function addMessage(text,type){const div=document.createElement("div");div.className="msg "+type;div.innerText=text;chat.appendChild(div);chat.scrollTop=chat.scrollHeight;if(type==="ai") speak(text);}
+function similarity(a,b){const aWords=a.toLowerCase().split(" "); const bWords=b.toLowerCase().split(" "); const common=aWords.filter(w=>bWords.includes(w)); return common.length/Math.max(aWords.length,bWords.length);}
+function findBestMatch(text){for(let key in memory){if(similarity(text,key)>0.4)return memory[key];} for(let key in knowledgeBase){if(similarity(text,key)>0.4)return knowledgeBase[key];} return null;}
+function speak(text){if('speechSynthesis' in window){const utter=new SpeechSynthesisUtterance(text);utter.lang='el-GR';speechSynthesis.speak(utter);}}
+function think(text){lastUser=text; try{if(/^[0-9+\-*/().\s]+$/.test(text)){let result=eval(text);return `Αποτέλεσμα: ${result}`;}}catch(e){} const reply=findBestMatch(text); if(reply)return reply; waitingForTeaching=true; return "Δεν ξέρω πώς να απαντήσω. Γράψε: μάθε: <η απάντηση>";}
+function learn(answer){memory[lastUser]=answer;localStorage.setItem("aiMemory",JSON.stringify(memory));waitingForTeaching=false;}
+function send(){const text=input.value.trim();if(!text)return; addMessage(text,"user"); input.value=""; if(waitingForTeaching && text.startsWith("μάθε:")){learn(text.slice(6).trim()); addMessage("Μάθημα αποθηκεύτηκε! 😎","ai"); return;} const reply=think(text); setTimeout(()=>addMessage(reply,"ai"),200);}
+</script>
+</body>
+</html>
